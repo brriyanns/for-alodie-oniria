@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>For Alodie</title>
+
+  <style>
+    :root {
+      --base: #DAF1FE;
+      --light: #EFFAFF;
+      --mid: #C7EAFE;
+      --deep: #9DD8F7;
+      --pink: #FFE3EE;
+      --ink: #1F2937;
+      --muted: #607080;
+      --shadow: 0 18px 44px rgba(71, 151, 196, 0.22);
+      --pixel: 4px 4px 0 rgba(31, 41, 55, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 10%, var(--light) 0 18%, transparent 42%),
+        radial-gradient(circle at 88% 18%, var(--pink) 0 18%, transparent 38%),
+        linear-gradient(160deg, var(--base), var(--mid));
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    .pixel {
+      font-family: "Courier New", monospace;
+      letter-spacing: 0.06em;
+    }
+
+    .decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .decor span {
+      position: absolute;
+      opacity: 0.28;
+      color: var(--ink);
+      font-size: 20px;
+      animation: float 7s ease-in-out infinite;
+    }
+
+    .decor span:nth-child(1) { top: 9%; left: 10%; animation-delay: .2s; }
+    .decor span:nth-child(2) { top: 18%; right: 12%; animation-delay: 1s; }
+    .decor span:nth-child(3) { bottom: 18%; left: 12%; animation-delay: 2s; }
+    .decor span:nth-child(4) { bottom: 11%; right: 13%; animation-delay: 3s; }
+    .decor span:nth-child(5) { top: 53%; left: 5%; animation-delay: 1.5s; }
+    .decor span:nth-child(6) { top: 61%; right: 6%; animation-delay: 2.6s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(8deg); }
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100dvh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .panel {
+      width: min(100%, 430px);
+      min-height: min(760px, calc(100dvh - 32px));
+      border-radius: 34px;
+      border: 3px solid rgba(31, 41, 55, 0.12);
+      background:
+        radial-gradient(circle at 22% 16%, var(--light) 0 18%, transparent 40%),
+        radial-gradient(circle at 86% 14%, var(--pink) 0 16%, transparent 36%),
+        linear-gradient(150deg, #E8F8FF, var(--base) 58%, #CBEFFE);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .lock {
+      justify-content: center;
+      text-align: center;
+      gap: 22px;
+    }
+
+    .icon {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.32);
+      box-shadow: var(--pixel);
+      font-size: 34px;
+    }
+
+    h1, h2, p {
+      margin-top: 0;
+    }
+
+    .lock-title {
+      margin-bottom: 14px;
+      font-size: clamp(34px, 10vw, 46px);
+      line-height: 1.05;
+      letter-spacing: -0.05em;
+    }
+
+    .desc {
+      max-width: 340px;
+      margin: 0 auto;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    form {
+      width: 100%;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    input {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.42);
+      padding: 15px 16px;
+      font-size: 16px;
+      outline: none;
+      color: var(--ink);
+      box-shadow: 4px 4px 0 rgba(31, 41, 55, .12);
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .wrong {
+      display: none;
+      margin: 11px 0 0;
+      color: #B83C65;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .wrong.show {
+      display: block;
+      animation: shake .25s linear 2;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .btn {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: var(--ink);
+      color: white;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--pixel);
+      transition: .15s ease;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(31, 41, 55, .14);
+    }
+
+    .btn.light {
+      background: rgba(255, 255, 255, 0.42);
+      color: var(--ink);
+    }
+
+    .btn.pastel {
+      background: rgba(255, 255, 255, 0.42);
+      color: var(--ink);
+    }
+
+    .slide-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .progress {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.18);
+      transition: .2s ease;
+    }
+
+    .dot.active {
+      width: 20px;
+      background: var(--ink);
+    }
+
+    .slide {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      animation: pop .25s ease;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(10px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      overflow-y: auto;
+      padding: 16px 2px;
+    }
+
+    .content::-webkit-scrollbar {
+      width: 0;
+    }
+
+    .slide-title {
+      margin: 0 auto 22px;
+      max-width: 365px;
+      font-size: clamp(31px, 9vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.045em;
+    }
+
+    .text {
+      max-width: 360px;
+      margin: 0 auto;
+      color: #435263;
+      line-height: 1.9;
+      font-size: 18px;
+    }
+
+    .small {
+      margin: 18px auto 0;
+      max-width: 320px;
+      color: rgba(67, 82, 99, 0.55);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .typing {
+      display: inline-block;
+      min-height: 1.18em;
+      border-right: 4px solid var(--ink);
+      padding-right: 5px;
+      animation: blink .75s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    .ending-box {
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255,255,255,.22) 0 18%, transparent 42%),
+        linear-gradient(150deg, #1F2937, #2F4253);
+      color: white;
+      box-shadow: var(--pixel);
+      padding: 24px 20px;
+    }
+
+    .ending-box h1 {
+      margin-bottom: 16px;
+      font-size: clamp(29px, 8vw, 39px);
+      line-height: 1.12;
+      letter-spacing: -0.045em;
+    }
+
+    .ending-box p {
+      color: rgba(255,255,255,.78);
+      line-height: 1.85;
+      font-size: 15.5px;
+    }
+
+    .sign {
+      margin: 18px 0 8px;
+      color: var(--base) !important;
+      font-weight: 900;
+    }
+
+    .love {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(218, 241, 254, .14);
+      border: 2px solid rgba(218, 241, 254, .30);
+      color: var(--base) !important;
+      font-weight: 900;
+    }
+
+    .actions {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 10px;
+    }
+
+    .actions.only-next {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 360px) {
+      .screen { padding: 10px; }
+      .panel {
+        min-height: calc(100dvh - 20px);
+        padding: 18px;
+        border-radius: 28px;
+      }
+      .slide-title { font-size: 28px; }
+      .text { font-size: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="decor" aria-hidden="true">
+    <span>♡</span>
+    <span>✦</span>
+    <span>♥</span>
+    <span>✧</span>
+    <span>◆</span>
+    <span>♡</span>
+  </div>
+
+  <main id="lockScreen" class="screen active">
+    <section class="panel lock">
+      <div>
+        <div class="icon pixel">♡</div>
+      </div>
+
+      <div>
+        <h1 class="lock-title">for Alodie only</h1>
+        <p class="desc">
+          Ada halaman kecil yang cuma boleh dibuka sama orang paling cantik di hati Zavier.
+        </p>
+      </div>
+
+      <form id="passwordForm">
+        <label for="nameInput">Tulis nama lengkap</label>
+        <input id="nameInput" type="text" autocomplete="off" />
+
+        <label for="password" style="margin-top:14px;">Masukkan password</label>
+        <input id="password" type="password" autocomplete="off" />
+
+        <p id="wrongPass" class="wrong">Nama atau passwordnya belum tepat, coba lagi ya.</p>
+        <button class="btn pastel" type="submit" style="margin-top:16px;">start little love game →</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="appScreen" class="screen">
+    <section class="panel">
+      <div class="slide-wrap">
+        <div id="progress" class="progress"></div>
+        <section id="slide" class="slide"></section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const correctPassword = "odiecantik";
+    const fullName = "Alodie Oniria";
+
+    const lockScreen = document.getElementById("lockScreen");
+    const appScreen = document.getElementById("appScreen");
+    const passwordForm = document.getElementById("passwordForm");
+    const nameInput = document.getElementById("nameInput");
+    const passwordInput = document.getElementById("password");
+    const wrongPass = document.getElementById("wrongPass");
+    const slideEl = document.getElementById("slide");
+    const progressEl = document.getElementById("progress");
+
+    let current = 0;
+    let returned = false;
+    let typingTimer = null;
+
+    const slides = [
+      {
+        title: '<span id="typedName" class="typing"></span>',
+        text: "Aku bikin halaman kecil ini bukan karena kata-kata selalu cukup, tapi karena kamu pantas punya satu tempat sederhana yang isinya cuma tentang betapa berharganya kamu buat aku.",
+        next: "next",
+        after: typeName
+      },
+      {
+        title: "kamu tau gak siapa yang bisa gantiin kamu?",
+        text: "coba baca tulisan biru.",
+        small: "lihat pelan-pelan ya, siapa tahu ketemu.",
+        next: "next"
+      },
+      {
+        title: "belum nemu?",
+        text: "coba cari lebih teliti lagi. kalau perlu, balik sebentar ke slide sebelumnya.",
+        next: "balik cari lagi",
+        special: "backToSearch"
+      },
+      {
+        title: "mana sih tulisan birunya?",
+        text: "hehe maaf ya, emang gak ada. karena nyatanya memang gak ada yang bisa gantiin kamu, sayang.",
+        next: "next"
+      },
+      {
+        title: "aku juga gak mau gantiin kamu dengan orang lain.",
+        text: "Aku gak lagi mencari yang lebih dari kamu, karena yang aku mau adalah tetap memilih kamu—dengan segala manis, lucu, keras kepala, rapuh, dan cantiknya kamu.",
+        next: "next"
+      },
+      {
+        title: "aku memilih kamu, lagi dan lagi",
+        text: "Alodie, aku mungkin gak selalu punya cara paling sempurna buat nunjukkin rasa sayangku. Tapi satu hal yang aku tahu dengan yakin: sejak kamu ada, hatiku jadi punya tempat yang rasanya paling ingin aku jaga. Aku cuma ingin tetap bersama kamu, memilih kamu, dan menjaga kamu sebaik yang aku bisa.",
+        next: "closing"
+      },
+      {
+        ending: true,
+        title: "sampai halaman terakhir pun, tetap kamu",
+        text: "Untuk Alodie Oniria, perempuan cantik yang gak perlu jadi sempurna untuk terasa paling berarti. Terima kasih sudah hadir, sudah bertahan, dan sudah menjadi kamu. Kalau ditanya siapa yang bisa menggantikanmu, jawabanku tetap sama: tidak ada. Tidak akan ada.",
+        sign: "from Zavier Giordano Nathaniel",
+        love: "I love you, Alodie. Always in the softest, surest way.",
+        next: "ulang",
+        special: "restart"
+      }
+    ];
+
+    passwordForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const typedName = nameInput.value.trim().replace(/\s+/g, " ").toLowerCase();
+      const typedPassword = passwordInput.value.trim().toLowerCase();
+
+      if (typedName === "alodie oniria" && typedPassword === correctPassword) {
+        wrongPass.classList.remove("show");
+        lockScreen.classList.remove("active");
+        appScreen.classList.add("active");
+        renderSlide(0);
+      } else {
+        wrongPass.classList.add("show");
+      }
+    });
+
+    function renderProgress() {
+      progressEl.innerHTML = slides.map((_, index) => {
+        return `<span class="dot ${index === current ? "active" : ""}"></span>`;
+      }).join("");
+    }
+
+    function renderSlide(index) {
+      current = index;
+      const data = slides[current];
+      renderProgress();
+
+      const content = data.ending
+        ? `
+          <div class="content">
+            <div class="ending-box">
+              <h1>${data.title}</h1>
+              <p>${data.text}</p>
+              <p class="sign pixel">${data.sign}</p>
+              <p class="love">${data.love}</p>
+            </div>
+          </div>
+        `
+        : `
+          <div class="content">
+            <h1 class="slide-title">${data.title}</h1>
+            <p class="text">${data.text}</p>
+            ${data.small ? `<p class="small">${data.small}</p>` : ""}
+          </div>
+        `;
+
+      slideEl.innerHTML = `
+        ${content}
+        <div class="actions ${current === 0 ? "only-next" : ""}">
+          ${current === 0 ? "" : `<button class="btn light" onclick="prevSlide()">← back</button>`}
+          <button class="btn ${data.special === "restart" ? "pastel" : ""}" onclick="nextSlide()">${data.next} →</button>
+        </div>
+      `;
+
+      if (typeof data.after === "function") {
+        setTimeout(data.after, 60);
+      }
+    }
+
+    function nextSlide() {
+      const data = slides[current];
+
+      if (data.special === "backToSearch") {
+        returned = true;
+        renderSlide(1);
+        return;
+      }
+
+      if (data.special === "restart") {
+        returned = false;
+        renderSlide(0);
+        return;
+      }
+
+      if (current === 1 && returned) {
+        renderSlide(3);
+        return;
+      }
+
+      renderSlide(Math.min(current + 1, slides.length - 1));
+    }
+
+    function prevSlide() {
+      if (current <= 0) return;
+      renderSlide(current - 1);
+    }
+
+    function typeName() {
+      clearInterval(typingTimer);
+      const target = document.getElementById("typedName");
+      if (!target) return;
+
+      target.textContent = "";
+      let i = 0;
+
+      typingTimer = setInterval(() => {
+        target.textContent = fullName.slice(0, i + 1);
+        i++;
+
+        if (i >= fullName.length) {
+          clearInterval(typingTimer);
+        }
+      }, 95);
+    }
+  </script>
+</body>
+</html>
